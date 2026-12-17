@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScriptVault</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1117; color: #c9d1d9;
+    min-height: 100vh;
+  }
+  .hidden { display:none !important; }
+
+  header {
+    background:#161b22; border-bottom:1px solid #30363d;
+    padding:14px 24px; display:flex; justify-content:space-between; align-items:center;
+    position:sticky; top:0; z-index:100;
+  }
+  header h1 { font-size:20px; color:#58a6ff; }
+  header h1 span { color:#f78166; }
+
+  .btn {
+    background:#238636; color:#fff; border:none; padding:8px 16px;
+    border-radius:6px; cursor:pointer; font-size:14px; font-weight:600;
+    transition:.15s;
+  }
+  .btn:hover { background:#2ea043; }
+  .btn-secondary { background:#21262d; border:1px solid #30363d; }
+  .btn-secondary:hover { background:#30363d; }
+  .btn-danger { background:#da3633; }
+  .btn-danger:hover { background:#f85149; }
+  .btn-sm { padding:5px 10px; font-size:12px; }
+  .btn-api { background:#8957e5; }
+  .btn-api:hover { background:#a371f7; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+
+  #loginView {
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:20px;
+  }
+  .login-box {
+    background:#161b22; border:1px solid #30363d; border-radius:12px;
+    padding:36px; width:100%; max-width:380px;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .login-box h2 { text-align:center; margin-bottom:24px; color:#58a6ff; }
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:13px; margin-bottom:6px; color:#8b949e; }
+  .field input, .field textarea, .field select {
+    width:100%; background:#0d1117; border:1px solid #30363d;
+    border-radius:6px; padding:10px; color:#c9d1d9; font-size:14px;
+    outline:none; font-family:inherit;
+  }
+  .field input:focus, .field textarea:focus { border-color:#58a6ff; }
+  .error { color:#f85149; font-size:13px; text-align:center; margin-top:10px; }
+
+  #appView { padding-bottom:220px; }
+  .container { max-width:1200px; margin:0 auto; padding:24px; }
+  .toolbar { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+  .search {
+    flex:1; min-width:200px; background:#161b22; border:1px solid #30363d;
+    border-radius:6px; padding:8px 12px; color:#c9d1d9; outline:none;
+  }
+  .search:focus { border-color:#58a6ff; }
+
+  .folders { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .folder-chip {
+    background:#21262d; border:1px solid #30363d; border-radius:20px;
+    padding:5px 14px; font-size:13px; cursor:pointer; transition:.15s;
+    color:#c9d1d9; user-select:none;
+  }
+  .folder-chip:hover { background:#30363d; }
+  .folder-chip.active { background:#1f6feb; border-color:#1f6feb; color:#fff; }
+  .folder-chip.new { background:transparent; border-style:dashed; color:#8b949e; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:16px; }
+  .card {
+    background:#161b22; border:1px solid #30363d; border-radius:10px;
+    padding:16px; display:flex; flex-direction:column; gap:10px;
+  }
+  .card h3 { font-size:16px; color:#58a6ff; word-break:break-word; }
+  .card .meta { font-size:12px; color:#8b949e; word-break:break-all; line-height:1.6; }
+  .card .meta code { color:#79c0ff; }
+  .card .folder-tag {
+    display:inline-block; background:#1f6feb; color:#fff;
+    font-size:11px; padding:2px 8px; border-radius:10px;
+  }
+  .card pre {
+    background:#0d1117; border:1px solid #21262d; border-radius:6px;
+    padding:10px; font-size:12px; color:#c9d1d9; overflow:hidden;
+    max-height:120px; white-space:pre-wrap; word-break:break-all;
+    font-family: 'Consolas', monospace;
+  }
+  .card .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; }
+
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal {
+    background:#161b22; border:1px solid #30363d; border-radius:12px;
+    padding:24px; width:100%; max-width:700px; max-height:90vh; overflow:auto;
+  }
+  .modal h2 { margin-bottom:18px; color:#58a6ff; }
+  .modal .field textarea { min-height:220px; resize:vertical; font-family:'Consolas',monospace; }
+  .modal .row { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  .slug-preview {
+    font-size:12px; color:#8b949e; margin-top:6px;
+    background:#0d1117; border:1px solid #21262d; border-radius:6px;
+    padding:8px; word-break:break-all; line-height:1.6;
+  }
+  .slug-preview b { color:#79c0ff; }
+
+  #chatPanel {
+    position:fixed; bottom:0; left:0; right:0; z-index:150;
+    background:#161b22; border-top:1px solid #30363d;
+    box-shadow:0 -4px 20px rgba(0,0,0,.5);
+  }
+  #chatPanel .chat-header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 16px; border-bottom:1px solid #21262d;
+    font-size:13px; color:#8b949e;
+  }
+  #chatPanel .chat-header b { color:#58a6ff; }
+  #chatLog {
+    max-height:110px; overflow-y:auto; padding:8px 16px;
+    font-size:13px; font-family:'Consolas',monospace;
+  }
+  #chatLog .msg { margin-bottom:4px; color:#c9d1d9; }
+  #chatLog .msg .who { color:#79c0ff; font-weight:600; }
+  #chatLog .msg.sys { color:#8b949e; font-style:italic; }
+
+  #chatInputRow {
+    display:flex; gap:8px; padding:8px 16px; border-top:1px solid #21262d;
+    flex-wrap:wrap;
+  }
+  #chatInputRow input[type="text"] {
+    flex:1; min-width:140px; background:#0d1117; border:1px solid #30363d;
+    border-radius:6px; padding:8px 10px; color:#c9d1d9; font-size:13px; outline:none;
+  }
+  #chatInputRow input:focus { border-color:#58a6ff; }
+  #rawCodeInput {
+    width:160px; background:#0d1117; border:1px solid #30363d;
+    border-radius:6px; padding:8px 10px; color:#c9d1d9; font-size:13px; outline:none;
+    font-family:'Consolas',monospace; text-transform:uppercase;
+  }
+  #rawCodeInput:focus { border-color:#f78166; }
+  #rawCodeInput.ok { border-color:#238636; }
+  #rawCodeInput.bad { border-color:#da3633; }
+
+  .toast {
+    position:fixed; bottom:230px; right:24px; background:#238636; color:#fff;
+    padding:12px 20px; border-radius:8px; z-index:300; font-size:14px;
+    animation:slideIn .3s;
+  }
+  .toast.error { background:#da3633; }
+  @keyframes slideIn { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+  .empty { text-align:center; padding:60px 20px; color:#8b949e; }
+  .empty p { font-size:15px; margin-top:8px; }
+
+  .denied-screen {
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:20px; background:#0d1117;
+  }
+  .denied-box {
+    background:#161b22; border:1px solid #30363d; border-radius:12px;
+    padding:40px; max-width:460px; text-align:center;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .denied-box .icon { font-size:64px; margin-bottom:16px; }
+  .denied-box h2 { color:#f85149; margin-bottom:12px; font-size:22px; }
+  .denied-box p { color:#8b949e; font-size:14px; line-height:1.6; }
+  .denied-box .hint {
+    margin-top:20px; padding:12px; background:#0d1117;
+    border:1px dashed #30363d; border-radius:8px;
+    font-size:12px; color:#8b949e;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView">
+  <div class="login-box">
+    <h2>🔐 ScriptVault</h2>
+    <div class="field">
+      <label>Nome de usuário</label>
+      <input type="text" id="loginUser" placeholder="seu-usuario" autocomplete="username">
+    </div>
+    <button class="btn" style="width:100%" onclick="doLogin()">Entrar</button>
+    <div class="error hidden" id="loginError"></div>
+    <p style="font-size:12px;color:#8b949e;text-align:center;margin-top:16px;">
+      Digite qualquer nome — sua conta será criada/acessada automaticamente.
+    </p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" class="hidden">
+  <header>
+    <h1>📦 Script<span>Vault</span></h1>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span id="userLabel" style="font-size:13px;color:#8b949e;"></span>
+      <button class="btn" onclick="openNew()">+ Novo Script</button>
+      <button class="btn btn-secondary" onclick="doLogout()">Sair</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <input class="search" id="searchBox" placeholder="🔍 Buscar por nome..." oninput="renderList()">
+    </div>
+    <div class="folders" id="foldersBar"></div>
+    <div id="list" class="grid"></div>
+    <div id="emptyState" class="empty hidden">
+      <div style="font-size:48px;">📭</div>
+      <p>Nenhum script ainda. Clique em <b>+ Novo Script</b> para começar.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT FIXO -->
+<div id="chatPanel" class="hidden">
+  <div class="chat-header">
+    <span>💬 <b>Chat / API RAW</b> — digite o código que aparece aqui para liberar o API RAW</span>
+    <span id="rawCodeDisplay" style="color:#f78166;font-family:monospace;font-weight:700;letter-spacing:1px;"></span>
+  </div>
+  <div id="chatLog"></div>
+  <div id="chatInputRow">
+    <input type="text" id="chatInput" placeholder="Mensagem...">
+    <button class="btn btn-sm" onclick="sendChat()">Enviar</button>
+    <input type="text" id="rawCodeInput" placeholder="CÓDIGO API" maxlength="16" oninput="onRawCodeInput()">
+    <button class="btn btn-sm btn-secondary" onclick="confirmRaw()">Confirmar API RAW</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="modalTitle">Novo Script</h2>
+    <div class="field">
+      <label>Nome / Título</label>
+      <input type="text" id="scriptName" placeholder="Meu script incrível" oninput="updateSlugPreview()">
+    </div>
+    <div class="field">
+      <label>Link personalizado (opcional)</label>
+      <input type="text" id="scriptSlug" placeholder="meu-script" oninput="updateSlugPreview()">
+      <div class="slug-preview" id="slugPreview">
+        <b>RAW (público):</b> —<br>
+        <b>API RAW (protegido):</b> —
+      </div>
+    </div>
+    <div class="field">
+      <label>Pasta</label>
+      <select id="scriptFolder"></select>
+    </div>
+    <div class="field">
+      <label>Conteúdo (sem limite de texto)</label>
+      <textarea id="scriptContent" placeholder="// Cole seu código aqui..."></textarea>
+    </div>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn" onclick="saveScript()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ESTADO
+   ============================================================ */
+const STORAGE_PREFIX = 'scriptvault_';
+const RAW_UNLOCK_KEY = 'scriptvault_apikey_unlock';
+
+let currentUser = null;
+let editingId = null;
+let currentFolder = 'Todos';
+
+/* ============================================================
+   LOGIN — só nome de usuário
+   ============================================================ */
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const err = document.getElementById('loginError');
+
+  if (!u) { err.textContent = 'Digite um nome de usuário.'; err.classList.remove('hidden'); return; }
+  if (!/^[a-z0-9_-]{2,20}$/.test(u)) {
+    err.textContent = 'Use 2-20 caracteres: letras, números, _ ou -';
+    err.classList.remove('hidden'); return;
+  }
+
+  currentUser = u;
+  sessionStorage.setItem(STORAGE_PREFIX + 'session', u);
+  sessionStorage.removeItem(RAW_UNLOCK_KEY);
+  showApp();
+}
+
+function doLogout() {
+  sessionStorage.removeItem(STORAGE_PREFIX + 'session');
+  sessionStorage.removeItem(RAW_UNLOCK_KEY);
+  currentUser = null;
+  currentFolder = 'Todos';
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('chatPanel').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginError').classList.add('hidden');
+}
+
+function showApp() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('chatPanel').classList.remove('hidden');
+  document.getElementById('userLabel').textContent = '👤 ' + currentUser;
+  initChat();
+  renderFolders();
+  renderList();
+}
+
+/* ============================================================
+   PERSISTÊNCIA — localStorage
+   ============================================================ */
+function userKey(suffix) {
+  return STORAGE_PREFIX + currentUser + '_' + suffix;
+}
+function getScripts() {
+  try { return JSON.parse(localStorage.getItem(userKey('scripts')) || '[]'); }
+  catch { return []; }
+}
+function saveScripts(list) {
+  localStorage.setItem(userKey('scripts'), JSON.stringify(list));
+}
+function getFolders() {
+  try { return JSON.parse(localStorage.getItem(userKey('folders')) || '["Geral"]'); }
+  catch { return ['Geral']; }
+}
+function saveFolders(list) {
+  localStorage.setItem(userKey('folders'), JSON.stringify(list));
+}
+function generateId() {
+  return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+/* ============================================================
+   SLUG
+   ============================================================ */
+function slugify(str) {
+  return String(str)
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function updateSlugPreview() {
+  const name = document.getElementById('scriptName').value.trim();
+  let slug = document.getElementById('scriptSlug').value.trim();
+
+  if (!slug && name && !editingId) {
+    slug = slugify(name);
+    document.getElementById('scriptSlug').value = slug;
+  }
+  const finalSlug = slug || slugify(name) || '(automático)';
+  const base = location.origin + location.pathname;
+  document.getElementById('slugPreview').innerHTML =
+    `<b>RAW (público):</b> ${base}?raw=${finalSlug}<br>
+     <b>API RAW (protegido):</b> ${base}?apiraw=${finalSlug}`;
+}
+
+/* ============================================================
+   PASTAS
+   ============================================================ */
+function renderFolders() {
+  const folders = getFolders();
+  const bar = document.getElementById('foldersBar');
+  const all = ['Todos', ...folders];
+
+  bar.innerHTML = all.map(f => `
+    <div class="folder-chip ${f === currentFolder ? 'active' : ''}"
+         onclick="selectFolder('${escapeHtml(f)}')">
+      ${f === 'Todos' ? '📁 Todos' : '📂 ' + escapeHtml(f)}
+    </div>
+  `).join('') + `
+    <div class="folder-chip new" onclick="createFolder()">+ Nova pasta</div>
+  `;
+}
+
+function selectFolder(f) {
+  currentFolder = f;
+  renderFolders();
+  renderList();
+}
+
+async function createFolder() {
+  const name = prompt('Nome da nova pasta:');
+  if (!name) return;
+  const clean = name.trim();
+  if (!clean) return;
+  const folders = getFolders();
+  if (folders.includes(clean)) { toast('Pasta já existe.', true); return; }
+  folders.push(clean);
+  saveFolders(folders);
+  renderFolders();
+  toast('Pasta criada!');
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function fillFolderSelect(selected) {
+  const folders = getFolders();
+  const sel = document.getElementById('scriptFolder');
+  sel.innerHTML = folders.map(f =>
+    `<option value="${escapeHtml(f)}" ${f === selected ? 'selected' : ''}>${escapeHtml(f)}</option>`
+  ).join('');
+}
+
+function openNew() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Novo Script';
+  document.getElementById('scriptName').value = '';
+  document.getElementById('scriptSlug').value = '';
+  document.getElementById('scriptContent').value = '';
+  fillFolderSelect(getFolders()[0]);
+  updateSlugPreview();
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function openEdit(id) {
+  const s = getScripts().find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Editar Script';
+  document.getElementById('scriptName').value = s.name;
+  document.getElementById('scriptSlug').value = s.slug || '';
+  document.getElementById('scriptContent').value = s.content;
+  fillFolderSelect(s.folder || getFolders()[0]);
+  updateSlugPreview();
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+  editingId = null;
+}
+
+function saveScript() {
+  const name = document.getElementById('scriptName').value.trim();
+  let slug = document.getElementById('scriptSlug').value.trim();
+  const content = document.getElementById('scriptContent').value;
+  const folder = document.getElementById('scriptFolder').value;
+
+  if (!name) { toast('Dê um nome ao script.', true); return; }
+  if (!content) { toast('O conteúdo não pode estar vazio.', true); return; }
+
+  const scripts = getScripts();
+
+  if (editingId) {
+    const idx = scripts.findIndex(s => s.id === editingId);
+    if (idx >= 0) {
+      scripts[idx] = {
+        ...scripts[idx],
+        name, content,
+        folder: folder || scripts[idx].folder,
+        updatedAt: Date.now()
+      };
+    }
+    saveScripts(scripts);
+    closeModal();
+    renderList();
+    toast('Script atualizado! (link mantido)');
+  } else {
+    slug = slugify(slug || name) || generateId();
+    if (scripts.some(s => s.slug === slug)) {
+      toast('Esse link já existe. Escolha outro.', true);
+      return;
+    }
+    scripts.push({
+      id: generateId(), name, slug, content,
+      folder: folder || getFolders()[0],
+      createdAt: Date.now(), updatedAt: Date.now()
+    });
+    saveScripts(scripts);
+    closeModal();
+    renderFolders();
+    renderList();
+    toast('Script salvo!');
+  }
+}
+
+function deleteScript(id) {
+  if (!confirm('Apagar este script?')) return;
+  const scripts = getScripts().filter(s => s.id !== id);
+  saveScripts(scripts);
+  renderList();
+  toast('Script apagado.');
+}
+
+/* ============================================================
+   RENDERIZAÇÃO
+   ============================================================ */
+function renderList() {
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const scripts = getScripts().filter(s => {
+    const matchFolder = currentFolder === 'Todos' || s.folder === currentFolder;
+    const matchSearch = s.name.toLowerCase().includes(q) || (s.slug || '').toLowerCase().includes(q);
+    return matchFolder && matchSearch;
+  });
+
+  const list = document.getElementById('list');
+  const empty = document.getElementById('emptyState');
+
+  if (scripts.length === 0) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  list.innerHTML = scripts.map(s => `
+    <div class="card">
+      <h3>${escapeHtml(s.name)}</h3>
+      <div class="meta">
+        <span class="folder-tag">📂 ${escapeHtml(s.folder || 'Geral')}</span><br>
+        🔓 <code>?raw=${escapeHtml(s.slug)}</code><br>
+        🔒 <code>?apiraw=${escapeHtml(s.slug)}</code><br>
+        📅 ${new Date(s.updatedAt).toLocaleString('pt-BR')}
+      </div>
+      <pre>${escapeHtml(s.content.slice(0, 300))}${s.content.length > 300 ? '...' : ''}</pre>
+      <div class="actions">
+        <button class="btn btn-sm" onclick="openRaw('${s.id}')">🔓 Abrir RAW</button>
+        <button class="btn btn-sm btn-api" onclick="openApiRaw('${s.id}')">🔒 Abrir API RAW</button>
+        <button class="btn btn-sm btn-secondary" onclick="copyRawLink('${s.id}')">📋 Copiar RAW</button>
+        <button class="btn btn-sm btn-secondary" onclick="downloadRaw('${s.id}')">⬇ Download</button>
+        <button class="btn btn-sm btn-secondary" onclick="openEdit('${s.id}')">✏️ Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteScript('${s.id}')">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* ============================================================
+   RAW — link ?raw=slug → SÓ O CÓDIGO, LIMPO
+   ============================================================ */
+function getRawUrl(s) {
+  return location.origin + location.pathname + '?raw=' + encodeURIComponent(s.slug);
+}
+
+function getApiRawUrl(s) {
+  return location.origin + location.pathname + '?apiraw=' + encodeURIComponent(s.slug);
+}
+
+function openRaw(id) {
+  const s = getScripts().find(x => x.id === id);
+  if (!s) return;
+  window.open(getRawUrl(s), '_blank');
+}
+
+function openApiRaw(id) {
+  const s = getScripts().find(x => x.id === id);
+  if (!s) return;
+  window.open(getApiRawUrl(s), '_blank');
+}
+
+function copyRawLink(id) {
+  const s = getScripts().find(x => x.id === id);
+  if (!s) return;
+  const url = getRawUrl(s);
+  navigator.clipboard.writeText(url).then(() => toast('🔓 Link RAW copiado!'))
+    .catch(() => prompt('Copie o link RAW:', url));
+}
+
+function downloadRaw(id) {
+  const s = getScripts().find(x => x.id === id);
+  if (!s) return;
+  const blob = new Blob([s.content], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (s.slug || s.name) + '.lua';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Download iniciado.');
+}
+
+/* ============================================================
+   CHAT + CÓDIGO API
+   ============================================================ */
+function getOrCreateRawCode() {
+  let code = sessionStorage.getItem(STORAGE_PREFIX + 'raw_code');
+  if (!code) {
+    code = 'API-' + Math.random().toString(36).slice(2, 6).toUpperCase() +
+           Math.random().toString(36).slice(2, 6).toUpperCase();
+    sessionStorage.setItem(STORAGE_PREFIX + 'raw_code', code);
+  }
+  return code;
+}
+
+function initChat() {
+  const code = getOrCreateRawCode();
+  document.getElementById('rawCodeDisplay').textContent = '🔑 ' + code;
+
+  if (!sessionStorage.getItem(STORAGE_PREFIX + 'chat_init_' + currentUser)) {
+    sessionStorage.setItem(STORAGE_PREFIX + 'chat_init_' + currentUser, '1');
+    addChatMessage('sys', 'Chat iniciado como ' + currentUser + '.');
+    addChatMessage('sys', 'Código API: ' + code);
+    addChatMessage('sys', 'Digite o código no campo "CÓDIGO API" e clique em Confirmar.');
+  }
+
+  document.getElementById('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendChat();
+  });
+  document.getElementById('rawCodeInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') confirmRaw();
+  });
+}
+
+function addChatMessage(who, text) {
+  const log = document.getElementById('chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg' + (who === 'sys' ? ' sys' : '');
+  div.innerHTML = who === 'sys'
+    ? escapeHtml(text)
+    : `<span class="who">${escapeHtml(currentUser)}:</span> ${escapeHtml(text)}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addChatMessage('me', text);
+  input.value = '';
+}
+
+function onRawCodeInput() {
+  const el = document.getElementById('rawCodeInput');
+  el.classList.remove('ok', 'bad');
+}
+
+function confirmRaw() {
+  const input = document.getElementById('rawCodeInput');
+  const typed = input.value.trim().toUpperCase();
+  const expected = getOrCreateRawCode().toUpperCase();
+
+  if (typed === expected) {
+    input.classList.add('ok');
+    input.classList.remove('bad');
+    sessionStorage.setItem(RAW_UNLOCK_KEY, '1');
+    addChatMessage('sys', '✅ API RAW liberado nesta sessão.');
+    toast('API RAW liberado!');
+  } else {
+    input.classList.add('bad');
+    input.classList.remove('ok');
+    addChatMessage('sys', '❌ Código API incorreto.');
+    toast('Código API incorreto.', true);
+  }
+}
+
+/* ============================================================
+   ROTEADOR — ?raw=slug e ?apiraw=slug
+   ------------------------------------------------------------
+   ?raw=slug → SÓ O CÓDIGO, texto puro, limpo
+   ?apiraw=slug → protegido; sem código confirmado → "Você não tem permissão"
+   ============================================================ */
+function handleRawRoute() {
+  const params = new URLSearchParams(location.search);
+  const rawSlug = params.get('raw');
+  const apiSlug = params.get('apiraw');
+
+  if (!rawSlug && !apiSlug) return false;
+
+  const slug = rawSlug || apiSlug;
+  const isProtected = !!apiSlug;
+
+  const script = findScriptBySlug(slug);
+
+  document.body.innerHTML = '';
+  document.documentElement.style.background = '#fff';
+
+  // ===== RAW público: SEMPRE só o código, limpo =====
+  if (!isProtected) {
+    if (script) {
+      showPlainCode(script.content);
+    } else {
+      showPlainCode('Script não encontrado.');
+    }
+    return true;
+  }
+
+  // ===== API RAW (protegido) =====
+  const unlocked = sessionStorage.getItem(RAW_UNLOCK_KEY) === '1';
+  if (unlocked) {
+    if (script) showPlainCode(script.content);
+    else showPlainCode('Script não encontrado.');
+    return true;
+  }
+
+  showDeniedScreen();
+  return true;
+}
+
+function findScriptBySlug(slug) {
+  if (currentUser) {
+    const found = getScripts().find(s => s.slug === slug);
+    if (found) return found;
+  }
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(STORAGE_PREFIX) && key.endsWith('_scripts')) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || '[]');
+        const found = arr.find(s => s.slug === slug);
+        if (found) return found;
+      } catch {}
+    }
+  }
+  return null;
+}
+
+/* ============================================================
+   showPlainCode — SÓ O TEXTO, NADA MAIS
+   Sem CSS, sem HTML, sem título, sem nada.
+   O navegador mostra o conteúdo como texto puro.
+   ============================================================ */
+function showPlainCode(text) {
+  // remove TODOS os estilos e scripts da página
+  document.documentElement.innerHTML = '<head><meta charset="UTF-8"><title></title></head><body></body>';
+  document.documentElement.style.background = '#fff';
+  document.body.style.margin = '0';
+
+  // insere o texto puro dentro de um <pre> com fonte mono
+  const pre = document.createElement('pre');
+  pre.textContent = text;
+  pre.style.cssText = 'margin:0;padding:0;font-family:monospace;font-size:14px;white-space:pre-wrap;word-break:break-all;background:#fff;color:#000;';
+  document.body.appendChild(pre);
+
+  // remove o título da aba (fica em branco)
+  document.title = '';
+}
+
+function showDeniedScreen() {
+  document.documentElement.innerHTML = `
+    <head><meta charset="UTF-8"><title>Acesso negado</title></head>
+    <body style="margin:0;background:#0d1117;color:#c9d1d9;font-family:system-ui,sans-serif;">
+      <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:12px;padding:40px;max-width:460px;text-align:center;">
+          <div style="font-size:64px;margin-bottom:16px;">🚫</div>
+          <h2 style="color:#f85149;margin:0 0 12px;font-size:22px;">Você não tem permissão</h2>
+          <p style="color:#8b949e;font-size:14px;line-height:1.6;margin:0;">
+            Este conteúdo <b>API RAW</b> está protegido.<br>
+            Para visualizar o código original, entre no chat e confirme o código API RAW.
+          </p>
+          <div style="margin-top:20px;padding:12px;background:#0d1117;border:1px dashed #30363d;border-radius:8px;font-size:12px;color:#8b949e;">
+            🔑 O código aparece no rodapé do chat após o login.
+          </div>
+        </div>
+      </div>
+    </body>
+  `;
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function toast(msg, isError = false) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(function init() {
+  const sess = sessionStorage.getItem(STORAGE_PREFIX + 'session');
+  if (sess) currentUser = sess;
+
+  // rota RAW tem prioridade
+  if (handleRawRoute()) return;
+
+  if (currentUser) {
+    showApp();
+  } else {
+    document.getElementById('loginView').classList.remove('hidden');
+  }
+
+  document.getElementById('loginUser').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+})();
+</script>
+</body>
+</html>
