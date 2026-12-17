@@ -121,9 +121,15 @@
   #chatPanel .chat-header {
     display:flex; justify-content:space-between; align-items:center;
     padding:8px 16px; border-bottom:1px solid #21262d;
-    font-size:13px; color:#8b949e;
+    font-size:13px; color:#8b949e; gap:10px; flex-wrap:wrap;
   }
   #chatPanel .chat-header b { color:#58a6ff; }
+  .code-pill {
+    background:#0d1117; border:1px solid #30363d; color:#f78166;
+    font-family:monospace; font-weight:700; letter-spacing:1px;
+    padding:3px 8px; border-radius:6px; cursor:pointer; font-size:12px;
+  }
+  .code-pill:hover { border-color:#f78166; }
   #chatLog {
     max-height:110px; overflow-y:auto; padding:8px 16px;
     font-size:13px; font-family:'Consolas',monospace;
@@ -134,7 +140,7 @@
 
   #chatInputRow {
     display:flex; gap:8px; padding:8px 16px; border-top:1px solid #21262d;
-    flex-wrap:wrap;
+    flex-wrap:wrap; align-items:center;
   }
   #chatInputRow input[type="text"] {
     flex:1; min-width:140px; background:#0d1117; border:1px solid #30363d;
@@ -160,24 +166,6 @@
 
   .empty { text-align:center; padding:60px 20px; color:#8b949e; }
   .empty p { font-size:15px; margin-top:8px; }
-
-  .denied-screen {
-    display:flex; align-items:center; justify-content:center;
-    min-height:100vh; padding:20px; background:#0d1117;
-  }
-  .denied-box {
-    background:#161b22; border:1px solid #30363d; border-radius:12px;
-    padding:40px; max-width:460px; text-align:center;
-    box-shadow:0 8px 30px rgba(0,0,0,.5);
-  }
-  .denied-box .icon { font-size:64px; margin-bottom:16px; }
-  .denied-box h2 { color:#f85149; margin-bottom:12px; font-size:22px; }
-  .denied-box p { color:#8b949e; font-size:14px; line-height:1.6; }
-  .denied-box .hint {
-    margin-top:20px; padding:12px; background:#0d1117;
-    border:1px dashed #30363d; border-radius:8px;
-    font-size:12px; color:#8b949e;
-  }
 </style>
 </head>
 <body>
@@ -193,7 +181,7 @@
     <button class="btn" style="width:100%" onclick="doLogin()">Entrar</button>
     <div class="error hidden" id="loginError"></div>
     <p style="font-size:12px;color:#8b949e;text-align:center;margin-top:16px;">
-      Digite qualquer nome — sua conta será criada/acessada automaticamente.
+      O primeiro usuário registrado se torna o <b>dono</b> (permissão total).
     </p>
   </div>
 </div>
@@ -202,8 +190,10 @@
 <div id="appView" class="hidden">
   <header>
     <h1>📦 Script<span>Vault</span></h1>
-    <div style="display:flex;gap:10px;align-items:center;">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <span id="userLabel" style="font-size:13px;color:#8b949e;"></span>
+      <span id="permBadge" style="font-size:12px;padding:3px 8px;border-radius:6px;background:#21262d;"></span>
+      <button class="btn btn-sm btn-secondary" onclick="toggleApiPermission()">Alternar Permissão</button>
       <button class="btn" onclick="openNew()">+ Novo Script</button>
       <button class="btn btn-secondary" onclick="doLogout()">Sair</button>
     </div>
@@ -225,8 +215,11 @@
 <!-- CHAT FIXO -->
 <div id="chatPanel" class="hidden">
   <div class="chat-header">
-    <span>💬 <b>Chat / API RAW</b> — digite o código que aparece aqui para liberar o API RAW</span>
-    <span id="rawCodeDisplay" style="color:#f78166;font-family:monospace;font-weight:700;letter-spacing:1px;"></span>
+    <span>💬 <b>Chat / API RAW</b> — pegue o código do API RAW aqui para liberar o acesso</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="rawCodeDisplay" class="code-pill" title="Clique para preencher o código API RAW" onclick="useChatCode()"></span>
+      <button class="btn btn-sm btn-api" onclick="useChatCode()">Usar Código API RAW</button>
+    </div>
   </div>
   <div id="chatLog"></div>
   <div id="chatInputRow">
@@ -259,7 +252,7 @@
     </div>
     <div class="field">
       <label>Conteúdo (sem limite de texto)</label>
-      <textarea id="scriptContent" placeholder="// Cole seu código aqui..."></textarea>
+      <textarea id="scriptContent" placeholder="-- Cole seu código aqui..."></textarea>
     </div>
     <div class="row">
       <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
@@ -270,14 +263,56 @@
 
 <script>
 /* ============================================================
-   ESTADO
+   ESTADO E PERMISSÕES (false = sem permissão, true = com permissão)
    ============================================================ */
 const STORAGE_PREFIX = 'scriptvault_';
-const RAW_UNLOCK_KEY = 'scriptvault_apikey_unlock';
+const OWNER_KEY = STORAGE_PREFIX + 'owner_user';
+const API_PERM_KEY = STORAGE_PREFIX + 'apiraw_permission'; // boolean: false | true
+const RAW_CODE_KEY = STORAGE_PREFIX + 'raw_code';
 
 let currentUser = null;
 let editingId = null;
 let currentFolder = 'Todos';
+
+function getOwnerUser() {
+  return localStorage.getItem(OWNER_KEY);
+}
+
+function isOwner() {
+  const owner = getOwnerUser();
+  return !!(currentUser && owner && currentUser === owner);
+}
+
+// false = sem permissão | true = com permissão
+function getApiRawPermission() {
+  if (isOwner()) return true; // Dono sempre tem permissão
+  return localStorage.getItem(API_PERM_KEY) === 'true';
+}
+
+function setApiRawPermission(val) {
+  const boolVal = Boolean(val);
+  localStorage.setItem(API_PERM_KEY, boolVal ? 'true' : 'false');
+  updatePermissionUI();
+}
+
+function toggleApiPermission() {
+  if (isOwner()) {
+    toast('O dono sempre tem permissão (true).');
+    return;
+  }
+  const next = !getApiRawPermission();
+  setApiRawPermission(next);
+  toast('Permissão API RAW definida para: ' + (next ? 'true' : 'false'));
+}
+
+function updatePermissionUI() {
+  const badge = document.getElementById('permBadge');
+  if (!badge) return;
+  const perm = getApiRawPermission();
+  const ownerTag = isOwner() ? ' (DONO)' : '';
+  badge.textContent = `API RAW${ownerTag}: ${perm ? 'true' : 'false'}`;
+  badge.style.color = perm ? '#3fb950' : '#f85149';
+}
 
 /* ============================================================
    LOGIN — só nome de usuário
@@ -292,15 +327,20 @@ function doLogin() {
     err.classList.remove('hidden'); return;
   }
 
+  if (!getOwnerUser()) {
+    localStorage.setItem(OWNER_KEY, u);
+  }
+
   currentUser = u;
   sessionStorage.setItem(STORAGE_PREFIX + 'session', u);
-  sessionStorage.removeItem(RAW_UNLOCK_KEY);
+  if (!isOwner() && localStorage.getItem(API_PERM_KEY) === null) {
+    localStorage.setItem(API_PERM_KEY, 'false');
+  }
   showApp();
 }
 
 function doLogout() {
   sessionStorage.removeItem(STORAGE_PREFIX + 'session');
-  sessionStorage.removeItem(RAW_UNLOCK_KEY);
   currentUser = null;
   currentFolder = 'Todos';
   document.getElementById('appView').classList.add('hidden');
@@ -314,7 +354,8 @@ function showApp() {
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('appView').classList.remove('hidden');
   document.getElementById('chatPanel').classList.remove('hidden');
-  document.getElementById('userLabel').textContent = '👤 ' + currentUser;
+  document.getElementById('userLabel').textContent = '👤 ' + currentUser + (isOwner() ? ' [Dono]' : '');
+  updatePermissionUI();
   initChat();
   renderFolders();
   renderList();
@@ -550,7 +591,7 @@ function escapeHtml(str) {
 }
 
 /* ============================================================
-   RAW — link ?raw=slug → SÓ O CÓDIGO, LIMPO
+   RAW e API RAW — links
    ============================================================ */
 function getRawUrl(s) {
   return location.origin + location.pathname + '?raw=' + encodeURIComponent(s.slug);
@@ -593,14 +634,14 @@ function downloadRaw(id) {
 }
 
 /* ============================================================
-   CHAT + CÓDIGO API
+   CHAT + CÓDIGO API RAW
    ============================================================ */
 function getOrCreateRawCode() {
-  let code = sessionStorage.getItem(STORAGE_PREFIX + 'raw_code');
+  let code = localStorage.getItem(RAW_CODE_KEY);
   if (!code) {
     code = 'API-' + Math.random().toString(36).slice(2, 6).toUpperCase() +
            Math.random().toString(36).slice(2, 6).toUpperCase();
-    sessionStorage.setItem(STORAGE_PREFIX + 'raw_code', code);
+    localStorage.setItem(RAW_CODE_KEY, code);
   }
   return code;
 }
@@ -611,17 +652,34 @@ function initChat() {
 
   if (!sessionStorage.getItem(STORAGE_PREFIX + 'chat_init_' + currentUser)) {
     sessionStorage.setItem(STORAGE_PREFIX + 'chat_init_' + currentUser, '1');
-    addChatMessage('sys', 'Chat iniciado como ' + currentUser + '.');
-    addChatMessage('sys', 'Código API: ' + code);
-    addChatMessage('sys', 'Digite o código no campo "CÓDIGO API" e clique em Confirmar.');
+    addChatMessage('sys', 'Chat iniciado como ' + currentUser + (isOwner() ? ' (DONO - permissão true)' : '.'));
+    addChatMessage('sys', 'Código API RAW: ' + code);
+    addChatMessage('sys', 'Use o código do API RAW no chat para liberar permissão (true).');
   }
 
-  document.getElementById('chatInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') sendChat();
-  });
-  document.getElementById('rawCodeInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') confirmRaw();
-  });
+  const chatInput = document.getElementById('chatInput');
+  const rawInput = document.getElementById('rawCodeInput');
+
+  if (!chatInput.dataset.bound) {
+    chatInput.dataset.bound = '1';
+    chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendChat();
+    });
+  }
+  if (!rawInput.dataset.bound) {
+    rawInput.dataset.bound = '1';
+    rawInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') confirmRaw();
+    });
+  }
+}
+
+function useChatCode() {
+  const code = getOrCreateRawCode();
+  const input = document.getElementById('rawCodeInput');
+  input.value = code;
+  onRawCodeInput();
+  confirmRaw();
 }
 
 function addChatMessage(who, text) {
@@ -656,22 +714,22 @@ function confirmRaw() {
   if (typed === expected) {
     input.classList.add('ok');
     input.classList.remove('bad');
-    sessionStorage.setItem(RAW_UNLOCK_KEY, '1');
-    addChatMessage('sys', '✅ API RAW liberado nesta sessão.');
-    toast('API RAW liberado!');
+    setApiRawPermission(true);
+    addChatMessage('sys', '✅ API RAW liberado (permissão = true).');
+    toast('API RAW liberado (true)!');
   } else {
     input.classList.add('bad');
     input.classList.remove('ok');
-    addChatMessage('sys', '❌ Código API incorreto.');
-    toast('Código API incorreto.', true);
+    setApiRawPermission(false);
+    addChatMessage('sys', '❌ Código API incorreto (permissão = false).');
+    toast('Código API incorreto (false).', true);
   }
 }
 
 /* ============================================================
    ROTEADOR — ?raw=slug e ?apiraw=slug
-   ------------------------------------------------------------
-   ?raw=slug → SÓ O CÓDIGO, texto puro, limpo
-   ?apiraw=slug → protegido; sem código confirmado → "Você não tem permissão"
+   - ?raw=slug → mesmo conteúdo puro do RAW
+   - ?apiraw=slug → exige permissão (true) ou dono; sem permissão (false) → "Você não tem permissão"
    ============================================================ */
 function handleRawRoute() {
   const params = new URLSearchParams(location.search);
@@ -681,32 +739,23 @@ function handleRawRoute() {
   if (!rawSlug && !apiSlug) return false;
 
   const slug = rawSlug || apiSlug;
-  const isProtected = !!apiSlug;
-
+  const isApiRaw = !!apiSlug;
   const script = findScriptBySlug(slug);
 
-  document.body.innerHTML = '';
-  document.documentElement.style.background = '#fff';
-
-  // ===== RAW público: SEMPRE só o código, limpo =====
-  if (!isProtected) {
-    if (script) {
-      showPlainCode(script.content);
-    } else {
-      showPlainCode('Script não encontrado.');
-    }
+  // RAW normal: sempre retorna o conteúdo puro
+  if (!isApiRaw) {
+    renderRawOutput(script ? script.content : 'Script não encontrado.');
     return true;
   }
 
-  // ===== API RAW (protegido) =====
-  const unlocked = sessionStorage.getItem(RAW_UNLOCK_KEY) === '1';
-  if (unlocked) {
-    if (script) showPlainCode(script.content);
-    else showPlainCode('Script não encontrado.');
+  // API RAW: mesma saída do RAW quando tem permissão (true) ou é dono; caso contrário (false), sem permissão
+  const hasPermission = getApiRawPermission();
+  if (!hasPermission) {
+    renderRawOutput('Você não tem permissão');
     return true;
   }
 
-  showDeniedScreen();
+  renderRawOutput(script ? script.content : 'Script não encontrado.');
   return true;
 }
 
@@ -729,45 +778,12 @@ function findScriptBySlug(slug) {
 }
 
 /* ============================================================
-   showPlainCode — SÓ O TEXTO, NADA MAIS
-   Sem CSS, sem HTML, sem título, sem nada.
-   O navegador mostra o conteúdo como texto puro.
+   renderRawOutput — saída limpa em texto puro
    ============================================================ */
-function showPlainCode(text) {
-  // remove TODOS os estilos e scripts da página
-  document.documentElement.innerHTML = '<head><meta charset="UTF-8"><title></title></head><body></body>';
-  document.documentElement.style.background = '#fff';
-  document.body.style.margin = '0';
-
-  // insere o texto puro dentro de um <pre> com fonte mono
-  const pre = document.createElement('pre');
-  pre.textContent = text;
-  pre.style.cssText = 'margin:0;padding:0;font-family:monospace;font-size:14px;white-space:pre-wrap;word-break:break-all;background:#fff;color:#000;';
-  document.body.appendChild(pre);
-
-  // remove o título da aba (fica em branco)
-  document.title = '';
-}
-
-function showDeniedScreen() {
-  document.documentElement.innerHTML = `
-    <head><meta charset="UTF-8"><title>Acesso negado</title></head>
-    <body style="margin:0;background:#0d1117;color:#c9d1d9;font-family:system-ui,sans-serif;">
-      <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
-        <div style="background:#161b22;border:1px solid #30363d;border-radius:12px;padding:40px;max-width:460px;text-align:center;">
-          <div style="font-size:64px;margin-bottom:16px;">🚫</div>
-          <h2 style="color:#f85149;margin:0 0 12px;font-size:22px;">Você não tem permissão</h2>
-          <p style="color:#8b949e;font-size:14px;line-height:1.6;margin:0;">
-            Este conteúdo <b>API RAW</b> está protegido.<br>
-            Para visualizar o código original, entre no chat e confirme o código API RAW.
-          </p>
-          <div style="margin-top:20px;padding:12px;background:#0d1117;border:1px dashed #30363d;border-radius:8px;font-size:12px;color:#8b949e;">
-            🔑 O código aparece no rodapé do chat após o login.
-          </div>
-        </div>
-      </div>
-    </body>
-  `;
+function renderRawOutput(text) {
+  document.open('text/plain; charset=utf-8');
+  document.write(String(text));
+  document.close();
 }
 
 /* ============================================================
@@ -788,7 +804,7 @@ function toast(msg, isError = false) {
   const sess = sessionStorage.getItem(STORAGE_PREFIX + 'session');
   if (sess) currentUser = sess;
 
-  // rota RAW tem prioridade
+  // rota RAW / API RAW tem prioridade
   if (handleRawRoute()) return;
 
   if (currentUser) {
