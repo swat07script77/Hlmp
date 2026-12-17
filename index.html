@@ -312,8 +312,8 @@
       <label>🔗 Slug / Nome do link (opcional)</label>
       <input type="text" id="scriptSlug" placeholder="velcos-script" oninput="updateSlugPreview()">
       <div class="slug-preview" id="slugPreview">
-        <b>🌐 Link GitHub Page RAW:</b> —<br>
-        <b>🔒 Link GitHub Page API RAW:</b> —
+        <b>🌐 GitHub Page RAW:</b> —<br>
+        <b>🔒 GitHub Page API RAW:</b> —
       </div>
     </div>
     <div class="field">
@@ -348,6 +348,10 @@ let currentScope = 'mine';
 
 function getPageBaseUrl() {
   return location.origin + location.pathname;
+}
+
+function isInVelcosSession() {
+  return Boolean(sessionStorage.getItem(STORAGE_PREFIX + 'session'));
 }
 
 function simpleHash(str) {
@@ -408,8 +412,9 @@ function isOwner() {
   return !!(currentUser && owner && currentUser === owner);
 }
 
-// false = sem permissão | true = com permissão
+// Exige estar dentro do Velcos (sessão ativa) para liberar true; fora do Velcos ou sem permissão retorna false
 function getApiRawPermission() {
+  if (!isInVelcosSession() || !currentUser) return false;
   if (isOwner()) return true;
   return localStorage.getItem(API_PERM_KEY) === 'true';
 }
@@ -420,8 +425,12 @@ function setApiRawPermission(val) {
 }
 
 function toggleApiPermission() {
+  if (!isInVelcosSession() || !currentUser) {
+    toast('❌ Entre no Velcos primeiro (Permission = false).', true);
+    return;
+  }
   if (isOwner()) {
-    toast('👑 O dono sempre tem permissão (true).');
+    toast('👑 O dono dentro do Velcos tem permissão (true).');
     return;
   }
   const next = !getApiRawPermission();
@@ -492,6 +501,9 @@ function doLogin() {
 
 function doLogout() {
   sessionStorage.removeItem(STORAGE_PREFIX + 'session');
+  if (!isOwner()) {
+    localStorage.setItem(API_PERM_KEY, 'false');
+  }
   currentUser = null;
   currentFolder = 'Todos';
   currentScope = 'mine';
@@ -966,6 +978,10 @@ function onRawCodeInput() {
 }
 
 function confirmRaw() {
+  if (!isInVelcosSession() || !currentUser) {
+    toast('❌ Entre no Velcos primeiro (Permission = false).', true);
+    return;
+  }
   const input = document.getElementById('rawCodeInput');
   const typed = input.value.trim().toUpperCase();
   const expected = getOrCreateRawCode().toUpperCase();
@@ -987,7 +1003,7 @@ function confirmRaw() {
 
 /* ============================================================
    ROTEADOR — ?raw=slug e ?apiraw=slug
-   Sem permissão (false) no API RAW:
+   Sem sessão no Velcos ou sem permissão (false) no API RAW:
    }
     (Permission = false )
     (You not To have permission)
