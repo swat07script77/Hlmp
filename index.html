@@ -576,6 +576,7 @@ function renderList() {
         <button class="btn btn-sm" onclick="openRaw('${s.id}')">🔓 Abrir RAW</button>
         <button class="btn btn-sm btn-api" onclick="openApiRaw('${s.id}')">🔒 Abrir API RAW</button>
         <button class="btn btn-sm btn-secondary" onclick="copyRawLink('${s.id}')">📋 Copiar RAW</button>
+        <button class="btn btn-sm btn-api" onclick="copyApiRawLink('${s.id}')">📋 Copiar API RAW</button>
         <button class="btn btn-sm btn-secondary" onclick="downloadRaw('${s.id}')">⬇ Download</button>
         <button class="btn btn-sm btn-secondary" onclick="openEdit('${s.id}')">✏️ Editar</button>
         <button class="btn btn-sm btn-danger" onclick="deleteScript('${s.id}')">🗑</button>
@@ -591,7 +592,7 @@ function escapeHtml(str) {
 }
 
 /* ============================================================
-   RAW e API RAW — links
+   RAW e API RAW — links e cópia
    ============================================================ */
 function getRawUrl(s) {
   return location.origin + location.pathname + '?raw=' + encodeURIComponent(s.slug);
@@ -613,12 +614,26 @@ function openApiRaw(id) {
   window.open(getApiRawUrl(s), '_blank');
 }
 
+function copyTextFallback(text, successMsg, promptLabel) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast(successMsg))
+      .catch(() => prompt(promptLabel, text));
+  } else {
+    prompt(promptLabel, text);
+  }
+}
+
 function copyRawLink(id) {
   const s = getScripts().find(x => x.id === id);
   if (!s) return;
-  const url = getRawUrl(s);
-  navigator.clipboard.writeText(url).then(() => toast('🔓 Link RAW copiado!'))
-    .catch(() => prompt('Copie o link RAW:', url));
+  copyTextFallback(getRawUrl(s), '🔓 Link RAW copiado!', 'Copie o link RAW:');
+}
+
+function copyApiRawLink(id) {
+  const s = getScripts().find(x => x.id === id);
+  if (!s) return;
+  copyTextFallback(getApiRawUrl(s), '🔒 Link API RAW copiado!', 'Copie o link API RAW:');
 }
 
 function downloadRaw(id) {
@@ -728,8 +743,9 @@ function confirmRaw() {
 
 /* ============================================================
    ROTEADOR — ?raw=slug e ?apiraw=slug
-   - ?raw=slug → mesmo conteúdo puro do RAW
-   - ?apiraw=slug → exige permissão (true) ou dono; sem permissão (false) → "Você não tem permissão"
+   - ?raw=slug → conteúdo puro do script
+   - ?apiraw=slug → com permissão (true) ou dono → conteúdo puro;
+                    sem permissão (false) → "Você não tem permissão" no RAW
    ============================================================ */
 function handleRawRoute() {
   const params = new URLSearchParams(location.search);
@@ -742,15 +758,14 @@ function handleRawRoute() {
   const isApiRaw = !!apiSlug;
   const script = findScriptBySlug(slug);
 
-  // RAW normal: sempre retorna o conteúdo puro
+  // RAW normal: sempre mostra o código puro
   if (!isApiRaw) {
     renderRawOutput(script ? script.content : 'Script não encontrado.');
     return true;
   }
 
-  // API RAW: mesma saída do RAW quando tem permissão (true) ou é dono; caso contrário (false), sem permissão
-  const hasPermission = getApiRawPermission();
-  if (!hasPermission) {
+  // API RAW: sem permissão (false) -> exibe "Você não tem permissão" no próprio RAW
+  if (!getApiRawPermission()) {
     renderRawOutput('Você não tem permissão');
     return true;
   }
@@ -778,12 +793,28 @@ function findScriptBySlug(slug) {
 }
 
 /* ============================================================
-   renderRawOutput — saída limpa em texto puro
+   renderRawOutput — saída limpa só com o texto do código
    ============================================================ */
 function renderRawOutput(text) {
-  document.open('text/plain; charset=utf-8');
-  document.write(String(text));
-  document.close();
+  document.documentElement.innerHTML = '';
+  const head = document.createElement('head');
+  const meta = document.createElement('meta');
+  meta.setAttribute('charset', 'UTF-8');
+  const title = document.createElement('title');
+  title.textContent = '';
+  head.appendChild(meta);
+  head.appendChild(title);
+
+  const body = document.createElement('body');
+  body.style.cssText = 'margin:0;padding:0;background:#fff;color:#000;';
+
+  const pre = document.createElement('pre');
+  pre.textContent = String(text);
+  pre.style.cssText = 'margin:0;padding:8px;font-family:monospace;font-size:14px;white-space:pre-wrap;word-break:break-all;background:#fff;color:#000;';
+
+  body.appendChild(pre);
+  document.documentElement.appendChild(head);
+  document.documentElement.appendChild(body);
 }
 
 /* ============================================================
