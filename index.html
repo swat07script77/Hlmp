@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ScriptVault</title>
+<title>Velcos — Scripts & Pastas</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
@@ -15,25 +15,29 @@
 
   header {
     background:#161b22; border-bottom:1px solid #30363d;
-    padding:14px 24px; display:flex; justify-content:space-between; align-items:center;
-    position:sticky; top:0; z-index:100;
+    padding:12px 20px; display:flex; justify-content:space-between; align-items:center;
+    position:sticky; top:0; z-index:100; gap:12px; flex-wrap:wrap;
   }
-  header h1 { font-size:20px; color:#58a6ff; }
+  header h1 { font-size:20px; color:#58a6ff; display:flex; align-items:center; gap:8px; }
   header h1 span { color:#f78166; }
 
+  .header-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
   .btn {
-    background:#238636; color:#fff; border:none; padding:8px 16px;
-    border-radius:6px; cursor:pointer; font-size:14px; font-weight:600;
-    transition:.15s;
+    background:#238636; color:#fff; border:none; padding:8px 14px;
+    border-radius:6px; cursor:pointer; font-size:13px; font-weight:600;
+    transition:.15s; display:inline-flex; align-items:center; gap:6px;
   }
   .btn:hover { background:#2ea043; }
-  .btn-secondary { background:#21262d; border:1px solid #30363d; }
+  .btn-secondary { background:#21262d; border:1px solid #30363d; color:#c9d1d9; }
   .btn-secondary:hover { background:#30363d; }
   .btn-danger { background:#da3633; }
   .btn-danger:hover { background:#f85149; }
   .btn-sm { padding:5px 10px; font-size:12px; }
   .btn-api { background:#8957e5; }
   .btn-api:hover { background:#a371f7; }
+  .btn-global { background:#1f6feb; }
+  .btn-global:hover { background:#388bfd; }
   .btn:disabled { opacity:.5; cursor:not-allowed; }
 
   #loginView {
@@ -42,30 +46,57 @@
   }
   .login-box {
     background:#161b22; border:1px solid #30363d; border-radius:12px;
-    padding:36px; width:100%; max-width:380px;
+    padding:36px; width:100%; max-width:400px;
     box-shadow:0 8px 30px rgba(0,0,0,.5);
   }
-  .login-box h2 { text-align:center; margin-bottom:24px; color:#58a6ff; }
-  .field { margin-bottom:16px; }
+  .login-box h2 { text-align:center; margin-bottom:20px; color:#58a6ff; }
+  .field { margin-bottom:15px; }
   .field label { display:block; font-size:13px; margin-bottom:6px; color:#8b949e; }
   .field input, .field textarea, .field select {
     width:100%; background:#0d1117; border:1px solid #30363d;
     border-radius:6px; padding:10px; color:#c9d1d9; font-size:14px;
     outline:none; font-family:inherit;
   }
-  .field input:focus, .field textarea:focus { border-color:#58a6ff; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color:#58a6ff; }
   .error { color:#f85149; font-size:13px; text-align:center; margin-top:10px; }
+  .info-note { font-size:12px; color:#8b949e; margin-top:6px; }
 
-  #appView { padding-bottom:220px; }
-  .container { max-width:1200px; margin:0 auto; padding:24px; }
-  .toolbar { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+  #appView { padding-bottom:235px; }
+  .container { max-width:1240px; margin:0 auto; padding:20px; }
+
+  .top-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
+  .tab-btn {
+    background:#161b22; border:1px solid #30363d; color:#c9d1d9;
+    padding:8px 14px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .tab-btn.active { background:#1f6feb; border-color:#1f6feb; color:#fff; }
+
+  .my-folders-panel {
+    background:#161b22; border:1px solid #30363d; border-radius:10px;
+    padding:14px 16px; margin-bottom:18px;
+  }
+  .my-folders-panel h3 {
+    font-size:14px; color:#79c0ff; margin-bottom:10px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  .my-folders-list { display:flex; gap:8px; flex-wrap:wrap; }
+  .folder-item-box {
+    background:#0d1117; border:1px solid #30363d; border-radius:8px;
+    padding:6px 12px; font-size:12px; display:inline-flex; align-items:center; gap:6px;
+    cursor:pointer;
+  }
+  .folder-item-box:hover { border-color:#58a6ff; }
+  .folder-item-box.active { border-color:#1f6feb; background:#1f6feb22; color:#fff; }
+
+  .toolbar { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
   .search {
-    flex:1; min-width:200px; background:#161b22; border:1px solid #30363d;
+    flex:1; min-width:220px; background:#161b22; border:1px solid #30363d;
     border-radius:6px; padding:8px 12px; color:#c9d1d9; outline:none;
   }
   .search:focus { border-color:#58a6ff; }
 
-  .folders { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .folders { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
   .folder-chip {
     background:#21262d; border:1px solid #30363d; border-radius:20px;
     padding:5px 14px; font-size:13px; cursor:pointer; transition:.15s;
@@ -78,10 +109,15 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:16px; }
   .card {
     background:#161b22; border:1px solid #30363d; border-radius:10px;
-    padding:16px; display:flex; flex-direction:column; gap:10px;
+    padding:16px; display:flex; flex-direction:column; gap:10px; position:relative;
   }
+  .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
   .card h3 { font-size:16px; color:#58a6ff; word-break:break-word; }
-  .card .meta { font-size:12px; color:#8b949e; word-break:break-all; line-height:1.6; }
+  .creator-badge {
+    background:#0d1117; border:1px solid #30363d; color:#79c0ff;
+    font-size:11px; padding:3px 8px; border-radius:999px; white-space:nowrap;
+  }
+  .card .meta { font-size:12px; color:#8b949e; word-break:break-all; line-height:1.65; }
   .card .meta code { color:#79c0ff; }
   .card .folder-tag {
     display:inline-block; background:#1f6feb; color:#fff;
@@ -131,7 +167,7 @@
   }
   .code-pill:hover { border-color:#f78166; }
   #chatLog {
-    max-height:110px; overflow-y:auto; padding:8px 16px;
+    max-height:105px; overflow-y:auto; padding:8px 16px;
     font-size:13px; font-family:'Consolas',monospace;
   }
   #chatLog .msg { margin-bottom:4px; color:#c9d1d9; }
@@ -157,7 +193,7 @@
   #rawCodeInput.bad { border-color:#da3633; }
 
   .toast {
-    position:fixed; bottom:230px; right:24px; background:#238636; color:#fff;
+    position:fixed; bottom:245px; right:24px; background:#238636; color:#fff;
     padding:12px 20px; border-radius:8px; z-index:300; font-size:14px;
     animation:slideIn .3s;
   }
@@ -173,15 +209,22 @@
 <!-- LOGIN -->
 <div id="loginView">
   <div class="login-box">
-    <h2>🔐 ScriptVault</h2>
+    <h2>🔐 Velcos</h2>
     <div class="field">
-      <label>Nome de usuário</label>
-      <input type="text" id="loginUser" placeholder="seu-usuario" autocomplete="username">
+      <label>👤 Nome de usuário</label>
+      <input type="text" id="loginUser" placeholder="seu-usuario" autocomplete="username" oninput="checkExistingUser()">
+      <div class="info-note" id="userStatusHint">Digite um usuário para entrar ou criar conta.</div>
     </div>
-    <button class="btn" style="width:100%" onclick="doLogin()">Entrar</button>
+
+    <div class="field hidden" id="passwordField">
+      <label id="passwordLabel">🔑 Senha</label>
+      <input type="password" id="loginPass" placeholder="Digite sua senha" autocomplete="current-password">
+    </div>
+
+    <button class="btn" style="width:100%" onclick="doLogin()">🚀 Entrar no Velcos</button>
     <div class="error hidden" id="loginError"></div>
     <p style="font-size:12px;color:#8b949e;text-align:center;margin-top:16px;">
-      O primeiro usuário registrado se torna o <b>dono</b> (permissão total).
+      👑 O primeiro usuário registrado se torna o <b>dono</b> (permissão <code>true</code>).
     </p>
   </div>
 </div>
@@ -189,25 +232,40 @@
 <!-- APP -->
 <div id="appView" class="hidden">
   <header>
-    <h1>📦 Script<span>Vault</span></h1>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <h1>⚡ Vel<span>cos</span></h1>
+    <div class="header-actions">
+      <button class="btn btn-sm btn-secondary" onclick="openMyVelcos()">📁 Meus Velcos</button>
+      <button class="btn btn-sm btn-global" onclick="switchScope('global')">🌐 Velcos Global</button>
       <span id="userLabel" style="font-size:13px;color:#8b949e;"></span>
       <span id="permBadge" style="font-size:12px;padding:3px 8px;border-radius:6px;background:#21262d;"></span>
-      <button class="btn btn-sm btn-secondary" onclick="toggleApiPermission()">Alternar Permissão</button>
-      <button class="btn" onclick="openNew()">+ Novo Script</button>
-      <button class="btn btn-secondary" onclick="doLogout()">Sair</button>
+      <button class="btn btn-sm btn-secondary" onclick="toggleApiPermission()">🔀 Permissão</button>
+      <button class="btn btn-sm" onclick="openNew()">➕ Novo Velcos</button>
+      <button class="btn btn-sm btn-danger" onclick="doLogout()">🚪 Sair</button>
     </div>
   </header>
 
   <div class="container">
+    <div class="top-tabs">
+      <button class="tab-btn active" id="tabMine" onclick="switchScope('mine')">📁 Meus Velcos</button>
+      <button class="tab-btn" id="tabGlobal" onclick="switchScope('global')">🌐 Velcos Global (Todos)</button>
+    </div>
+
+    <div class="my-folders-panel" id="myFoldersPanel">
+      <h3>
+        <span>📂 Minhas Pastas (Velcos)</span>
+        <button class="btn btn-sm btn-secondary" onclick="createFolder()">➕ Nova Pasta</button>
+      </h3>
+      <div class="my-folders-list" id="myFoldersSummary"></div>
+    </div>
+
     <div class="toolbar">
-      <input class="search" id="searchBox" placeholder="🔍 Buscar por nome..." oninput="renderList()">
+      <input class="search" id="searchBox" placeholder="🔍 Buscar velcos ou criador..." oninput="renderList()">
     </div>
     <div class="folders" id="foldersBar"></div>
     <div id="list" class="grid"></div>
     <div id="emptyState" class="empty hidden">
       <div style="font-size:48px;">📭</div>
-      <p>Nenhum script ainda. Clique em <b>+ Novo Script</b> para começar.</p>
+      <p>Nenhum velcos encontrado aqui. Clique em <b>➕ Novo Velcos</b> para criar.</p>
     </div>
   </div>
 </div>
@@ -215,64 +273,116 @@
 <!-- CHAT FIXO -->
 <div id="chatPanel" class="hidden">
   <div class="chat-header">
-    <span>💬 <b>Chat / API RAW</b> — pegue o código do API RAW aqui para liberar o acesso</span>
+    <span>💬 <b>Chat / API RAW Velcos</b> — pegue o código API RAW aqui para liberar o acesso</span>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <span id="rawCodeDisplay" class="code-pill" title="Clique para preencher o código API RAW" onclick="useChatCode()"></span>
-      <button class="btn btn-sm btn-api" onclick="useChatCode()">Usar Código API RAW</button>
+      <span id="rawCodeDisplay" class="code-pill" title="Clique para usar o código API RAW" onclick="useChatCode()"></span>
+      <button class="btn btn-sm btn-api" onclick="useChatCode()">🔑 Pegar / Usar Código API RAW</button>
     </div>
   </div>
   <div id="chatLog"></div>
   <div id="chatInputRow">
-    <input type="text" id="chatInput" placeholder="Mensagem...">
-    <button class="btn btn-sm" onclick="sendChat()">Enviar</button>
-    <input type="text" id="rawCodeInput" placeholder="CÓDIGO API" maxlength="16" oninput="onRawCodeInput()">
-    <button class="btn btn-sm btn-secondary" onclick="confirmRaw()">Confirmar API RAW</button>
+    <input type="text" id="chatInput" placeholder="💬 Enviar mensagem no chat...">
+    <button class="btn btn-sm" onclick="sendChat()">📤 Enviar</button>
+    <input type="text" id="rawCodeInput" placeholder="CÓDIGO API RAW" maxlength="20" oninput="onRawCodeInput()">
+    <button class="btn btn-sm btn-secondary" onclick="confirmRaw()">✅ Confirmar API RAW</button>
   </div>
 </div>
 
 <!-- MODAL -->
 <div id="modalOverlay" class="modal-overlay hidden">
   <div class="modal">
-    <h2 id="modalTitle">Novo Script</h2>
+    <h2 id="modalTitle">➕ Novo Velcos</h2>
     <div class="field">
-      <label>Nome / Título</label>
-      <input type="text" id="scriptName" placeholder="Meu script incrível" oninput="updateSlugPreview()">
+      <label>📝 Nome do Velcos</label>
+      <input type="text" id="scriptName" placeholder="meu-velcos-script" oninput="updateSlugPreview()">
     </div>
     <div class="field">
-      <label>Link personalizado (opcional)</label>
-      <input type="text" id="scriptSlug" placeholder="meu-script" oninput="updateSlugPreview()">
+      <label>🔗 Slug / Nome do link (opcional)</label>
+      <input type="text" id="scriptSlug" placeholder="velcos-script" oninput="updateSlugPreview()">
       <div class="slug-preview" id="slugPreview">
-        <b>RAW (público):</b> —<br>
-        <b>API RAW (protegido):</b> —
+        <b>🌐 Link Velcos (formato GitHub):</b> —<br>
+        <b>🔓 Link RAW direto:</b> —<br>
+        <b>🔒 Link API RAW direto:</b> —
       </div>
     </div>
     <div class="field">
-      <label>Pasta</label>
+      <label>📂 Pasta</label>
       <select id="scriptFolder"></select>
     </div>
     <div class="field">
-      <label>Conteúdo (sem limite de texto)</label>
+      <label>💻 Código / Conteúdo</label>
       <textarea id="scriptContent" placeholder="-- Cole seu código aqui..."></textarea>
     </div>
     <div class="row">
-      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
-      <button class="btn" onclick="saveScript()">Salvar</button>
+      <button class="btn btn-secondary" onclick="closeModal()">❌ Cancelar</button>
+      <button class="btn" onclick="saveScript()">💾 Salvar Velcos</button>
     </div>
   </div>
 </div>
 
 <script>
 /* ============================================================
-   ESTADO E PERMISSÕES (false = sem permissão, true = com permissão)
+   ESTADO, CONTAS COM SENHA E PERMISSÕES (false | true)
    ============================================================ */
-const STORAGE_PREFIX = 'scriptvault_';
+const STORAGE_PREFIX = 'velcos_';
 const OWNER_KEY = STORAGE_PREFIX + 'owner_user';
-const API_PERM_KEY = STORAGE_PREFIX + 'apiraw_permission'; // boolean: false | true
+const USERS_KEY = STORAGE_PREFIX + 'users_db'; // { [username]: { passwordHash: string|null, createdAt: number } }
+const API_PERM_KEY = STORAGE_PREFIX + 'apiraw_permission'; // 'false' | 'true'
 const RAW_CODE_KEY = STORAGE_PREFIX + 'raw_code';
 
 let currentUser = null;
 let editingId = null;
 let currentFolder = 'Todos';
+let currentScope = 'mine'; // 'mine' | 'global'
+
+function simpleHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'h_' + (h >>> 0).toString(16);
+}
+
+function getUsersDb() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }
+  catch { return {}; }
+}
+
+function saveUsersDb(db) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(db));
+}
+
+function checkExistingUser() {
+  const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const passField = document.getElementById('passwordField');
+  const passLabel = document.getElementById('passwordLabel');
+  const hint = document.getElementById('userStatusHint');
+  const err = document.getElementById('loginError');
+  err.classList.add('hidden');
+
+  if (!u) {
+    passField.classList.add('hidden');
+    hint.textContent = 'Digite um usuário para entrar ou criar conta.';
+    return;
+  }
+
+  const db = getUsersDb();
+  if (db[u]) {
+    passField.classList.remove('hidden');
+    if (db[u].passwordHash) {
+      passLabel.textContent = '🔑 Este usuário já existe — digite a senha correta';
+      hint.textContent = 'Conta existente encontrada. Senha obrigatória.';
+    } else {
+      passLabel.textContent = '🔑 Este usuário já existe (sem senha cadastrada — deixe vazio para entrar)';
+      hint.textContent = 'Conta existente encontrada sem senha.';
+    }
+  } else {
+    passField.classList.remove('hidden');
+    passLabel.textContent = '🔑 Criar senha (opcional para conta nova)';
+    hint.textContent = 'Novo usuário: você pode definir uma senha agora ou deixar em branco.';
+  }
+}
 
 function getOwnerUser() {
   return localStorage.getItem(OWNER_KEY);
@@ -290,41 +400,66 @@ function getApiRawPermission() {
 }
 
 function setApiRawPermission(val) {
-  const boolVal = Boolean(val);
-  localStorage.setItem(API_PERM_KEY, boolVal ? 'true' : 'false');
+  localStorage.setItem(API_PERM_KEY, val ? 'true' : 'false');
   updatePermissionUI();
 }
 
 function toggleApiPermission() {
   if (isOwner()) {
-    toast('O dono sempre tem permissão (true).');
+    toast('👑 O dono sempre tem permissão (true).');
     return;
   }
   const next = !getApiRawPermission();
   setApiRawPermission(next);
-  toast('Permissão API RAW definida para: ' + (next ? 'true' : 'false'));
+  toast('🔀 Permissão API RAW: ' + (next ? 'true' : 'false'));
 }
 
 function updatePermissionUI() {
   const badge = document.getElementById('permBadge');
   if (!badge) return;
   const perm = getApiRawPermission();
-  const ownerTag = isOwner() ? ' (DONO)' : '';
-  badge.textContent = `API RAW${ownerTag}: ${perm ? 'true' : 'false'}`;
+  badge.textContent = `🔐 API RAW${isOwner() ? ' (DONO)' : ''}: ${perm ? 'true' : 'false'}`;
   badge.style.color = perm ? '#3fb950' : '#f85149';
 }
 
 /* ============================================================
-   LOGIN — só nome de usuário
+   LOGIN COM VALIDAÇÃO DE SENHA PARA USUÁRIO EXISTENTE
    ============================================================ */
 function doLogin() {
   const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
   const err = document.getElementById('loginError');
 
-  if (!u) { err.textContent = 'Digite um nome de usuário.'; err.classList.remove('hidden'); return; }
+  if (!u) {
+    err.textContent = 'Digite um nome de usuário.';
+    err.classList.remove('hidden');
+    return;
+  }
   if (!/^[a-z0-9_-]{2,20}$/.test(u)) {
     err.textContent = 'Use 2-20 caracteres: letras, números, _ ou -';
-    err.classList.remove('hidden'); return;
+    err.classList.remove('hidden');
+    return;
+  }
+
+  const db = getUsersDb();
+  if (db[u]) {
+    const savedHash = db[u].passwordHash;
+    if (savedHash && simpleHash(pass) !== savedHash) {
+      err.textContent = '❌ Senha incorreta para este usuário!';
+      err.classList.remove('hidden');
+      return;
+    }
+    if (!savedHash && pass.trim() !== '') {
+      err.textContent = '❌ Este usuário não possui senha cadastrada.';
+      err.classList.remove('hidden');
+      return;
+    }
+  } else {
+    db[u] = {
+      passwordHash: pass.trim() ? simpleHash(pass) : null,
+      createdAt: Date.now()
+    };
+    saveUsersDb(db);
   }
 
   if (!getOwnerUser()) {
@@ -336,6 +471,7 @@ function doLogin() {
   if (!isOwner() && localStorage.getItem(API_PERM_KEY) === null) {
     localStorage.setItem(API_PERM_KEY, 'false');
   }
+  err.classList.add('hidden');
   showApp();
 }
 
@@ -343,10 +479,14 @@ function doLogout() {
   sessionStorage.removeItem(STORAGE_PREFIX + 'session');
   currentUser = null;
   currentFolder = 'Todos';
+  currentScope = 'mine';
   document.getElementById('appView').classList.add('hidden');
   document.getElementById('chatPanel').classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
   document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('passwordField').classList.add('hidden');
+  document.getElementById('userStatusHint').textContent = 'Digite um usuário para entrar ou criar conta.';
   document.getElementById('loginError').classList.add('hidden');
 }
 
@@ -354,39 +494,116 @@ function showApp() {
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('appView').classList.remove('hidden');
   document.getElementById('chatPanel').classList.remove('hidden');
-  document.getElementById('userLabel').textContent = '👤 ' + currentUser + (isOwner() ? ' [Dono]' : '');
+  document.getElementById('userLabel').textContent = '👤 ' + currentUser + (isOwner() ? ' 👑' : '');
   updatePermissionUI();
   initChat();
+  switchScope(currentScope);
+}
+
+/* ============================================================
+   PERSISTÊNCIA DE SCRIPTS E PASTAS (MEUS + GLOBAL)
+   ============================================================ */
+function userKey(suffix, user = currentUser) {
+  return STORAGE_PREFIX + user + '_' + suffix;
+}
+
+function getScripts(user = currentUser) {
+  if (!user) return [];
+  try { return JSON.parse(localStorage.getItem(userKey('scripts', user)) || '[]'); }
+  catch { return []; }
+}
+
+function saveScripts(list, user = currentUser) {
+  if (!user) return;
+  localStorage.setItem(userKey('scripts', user), JSON.stringify(list));
+}
+
+function getFolders(user = currentUser) {
+  if (!user) return ['Geral'];
+  try { return JSON.parse(localStorage.getItem(userKey('folders', user)) || '["Geral"]'); }
+  catch { return ['Geral']; }
+}
+
+function saveFolders(list, user = currentUser) {
+  if (!user) return;
+  localStorage.setItem(userKey('folders', user), JSON.stringify(list));
+}
+
+function getAllUsersScripts() {
+  const all = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(STORAGE_PREFIX) && key.endsWith('_scripts')) {
+      const ownerName = key.slice(STORAGE_PREFIX.length, -'_scripts'.length);
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || '[]');
+        arr.forEach(item => {
+          all.push({ ...item, author: item.author || ownerName });
+        });
+      } catch {}
+    }
+  }
+  return all;
+}
+
+function getAllGlobalFolders() {
+  const set = new Set(['Geral']);
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(STORAGE_PREFIX) && key.endsWith('_folders')) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || '[]');
+        arr.forEach(f => set.add(f));
+      } catch {}
+    }
+  }
+  getAllUsersScripts().forEach(s => {
+    if (s.folder) set.add(s.folder);
+  });
+  return Array.from(set);
+}
+
+function generateId() {
+  return 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+/* ============================================================
+   ESCOPO: MEUS VELCOS vs VELCOS GLOBAL
+   ============================================================ */
+function openMyVelcos() {
+  switchScope('mine');
+  document.getElementById('myFoldersPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function switchScope(scope) {
+  currentScope = scope;
+  currentFolder = 'Todos';
+  document.getElementById('tabMine').classList.toggle('active', scope === 'mine');
+  document.getElementById('tabGlobal').classList.toggle('active', scope === 'global');
+  renderMyFoldersSummary();
   renderFolders();
   renderList();
 }
 
-/* ============================================================
-   PERSISTÊNCIA — localStorage
-   ============================================================ */
-function userKey(suffix) {
-  return STORAGE_PREFIX + currentUser + '_' + suffix;
-}
-function getScripts() {
-  try { return JSON.parse(localStorage.getItem(userKey('scripts')) || '[]'); }
-  catch { return []; }
-}
-function saveScripts(list) {
-  localStorage.setItem(userKey('scripts'), JSON.stringify(list));
-}
-function getFolders() {
-  try { return JSON.parse(localStorage.getItem(userKey('folders')) || '["Geral"]'); }
-  catch { return ['Geral']; }
-}
-function saveFolders(list) {
-  localStorage.setItem(userKey('folders'), JSON.stringify(list));
-}
-function generateId() {
-  return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+function renderMyFoldersSummary() {
+  const mineScripts = getScripts(currentUser);
+  const myFolders = getFolders(currentUser);
+  const box = document.getElementById('myFoldersSummary');
+
+  box.innerHTML = myFolders.map(f => {
+    const count = mineScripts.filter(s => (s.folder || 'Geral') === f).length;
+    const active = currentScope === 'mine' && currentFolder === f;
+    return `
+      <div class="folder-item-box ${active ? 'active' : ''}" onclick="switchScope('mine'); selectFolder('${escapeHtml(f)}')">
+        <span>📂 ${escapeHtml(f)}</span>
+        <b>(${count})</b>
+      </div>
+    `;
+  }).join('');
 }
 
 /* ============================================================
-   SLUG
+   SLUG E LINKS VELCOS
    ============================================================ */
 function slugify(str) {
   return String(str)
@@ -397,6 +614,19 @@ function slugify(str) {
     .replace(/^-|-$/g, '');
 }
 
+function getGithubStyleVelcosUrl(slug, isApi = false) {
+  const cleanSlug = slug || 'velcos';
+  return `https://github.com/velcos/${isApi ? 'apiraw' : 'raw'}/${cleanSlug}`;
+}
+
+function getRawUrl(s) {
+  return location.origin + location.pathname + '?raw=' + encodeURIComponent(s.slug);
+}
+
+function getApiRawUrl(s) {
+  return location.origin + location.pathname + '?apiraw=' + encodeURIComponent(s.slug);
+}
+
 function updateSlugPreview() {
   const name = document.getElementById('scriptName').value.trim();
   let slug = document.getElementById('scriptSlug').value.trim();
@@ -405,18 +635,19 @@ function updateSlugPreview() {
     slug = slugify(name);
     document.getElementById('scriptSlug').value = slug;
   }
-  const finalSlug = slug || slugify(name) || '(automático)';
+  const finalSlug = slug || slugify(name) || 'velcos-script';
   const base = location.origin + location.pathname;
   document.getElementById('slugPreview').innerHTML =
-    `<b>RAW (público):</b> ${base}?raw=${finalSlug}<br>
-     <b>API RAW (protegido):</b> ${base}?apiraw=${finalSlug}`;
+    `<b>🌐 Link Velcos:</b> ${getGithubStyleVelcosUrl(finalSlug, false)}<br>
+     <b>🔓 RAW direto:</b> ${base}?raw=${finalSlug}<br>
+     <b>🔒 API RAW direto:</b> ${base}?apiraw=${finalSlug}`;
 }
 
 /* ============================================================
    PASTAS
    ============================================================ */
 function renderFolders() {
-  const folders = getFolders();
+  const folders = currentScope === 'global' ? getAllGlobalFolders() : getFolders(currentUser);
   const bar = document.getElementById('foldersBar');
   const all = ['Todos', ...folders];
 
@@ -426,34 +657,37 @@ function renderFolders() {
       ${f === 'Todos' ? '📁 Todos' : '📂 ' + escapeHtml(f)}
     </div>
   `).join('') + `
-    <div class="folder-chip new" onclick="createFolder()">+ Nova pasta</div>
+    <div class="folder-chip new" onclick="createFolder()">➕ Nova pasta</div>
   `;
 }
 
 function selectFolder(f) {
   currentFolder = f;
+  renderMyFoldersSummary();
   renderFolders();
   renderList();
 }
 
-async function createFolder() {
-  const name = prompt('Nome da nova pasta:');
+function createFolder() {
+  const name = prompt('Nome da nova pasta Velcos:');
   if (!name) return;
   const clean = name.trim();
   if (!clean) return;
-  const folders = getFolders();
-  if (folders.includes(clean)) { toast('Pasta já existe.', true); return; }
-  folders.push(clean);
-  saveFolders(folders);
+  const folders = getFolders(currentUser);
+  if (!folders.includes(clean)) {
+    folders.push(clean);
+    saveFolders(folders, currentUser);
+  }
+  renderMyFoldersSummary();
   renderFolders();
-  toast('Pasta criada!');
+  toast('📂 Pasta "' + clean + '" criada!');
 }
 
 /* ============================================================
    MODAL
    ============================================================ */
 function fillFolderSelect(selected) {
-  const folders = getFolders();
+  const folders = getFolders(currentUser);
   const sel = document.getElementById('scriptFolder');
   sel.innerHTML = folders.map(f =>
     `<option value="${escapeHtml(f)}" ${f === selected ? 'selected' : ''}>${escapeHtml(f)}</option>`
@@ -462,24 +696,24 @@ function fillFolderSelect(selected) {
 
 function openNew() {
   editingId = null;
-  document.getElementById('modalTitle').textContent = 'Novo Script';
+  document.getElementById('modalTitle').textContent = '➕ Novo Velcos';
   document.getElementById('scriptName').value = '';
   document.getElementById('scriptSlug').value = '';
   document.getElementById('scriptContent').value = '';
-  fillFolderSelect(getFolders()[0]);
+  fillFolderSelect(getFolders(currentUser)[0] || 'Geral');
   updateSlugPreview();
   document.getElementById('modalOverlay').classList.remove('hidden');
 }
 
-function openEdit(id) {
-  const s = getScripts().find(x => x.id === id);
+function openEdit(id, ownerName = currentUser) {
+  const s = getScripts(ownerName).find(x => x.id === id);
   if (!s) return;
-  editingId = id;
-  document.getElementById('modalTitle').textContent = 'Editar Script';
+  editingId = { id, owner: ownerName };
+  document.getElementById('modalTitle').textContent = '✏️ Editar Velcos';
   document.getElementById('scriptName').value = s.name;
   document.getElementById('scriptSlug').value = s.slug || '';
   document.getElementById('scriptContent').value = s.content;
-  fillFolderSelect(s.folder || getFolders()[0]);
+  fillFolderSelect(s.folder || 'Geral');
   updateSlugPreview();
   document.getElementById('modalOverlay').classList.remove('hidden');
 }
@@ -493,62 +727,79 @@ function saveScript() {
   const name = document.getElementById('scriptName').value.trim();
   let slug = document.getElementById('scriptSlug').value.trim();
   const content = document.getElementById('scriptContent').value;
-  const folder = document.getElementById('scriptFolder').value;
+  const folder = document.getElementById('scriptFolder').value || 'Geral';
 
-  if (!name) { toast('Dê um nome ao script.', true); return; }
+  if (!name) { toast('Dê um nome ao Velcos.', true); return; }
   if (!content) { toast('O conteúdo não pode estar vazio.', true); return; }
 
-  const scripts = getScripts();
-
   if (editingId) {
-    const idx = scripts.findIndex(s => s.id === editingId);
+    const targetOwner = editingId.owner || currentUser;
+    const scripts = getScripts(targetOwner);
+    const idx = scripts.findIndex(s => s.id === editingId.id);
     if (idx >= 0) {
       scripts[idx] = {
         ...scripts[idx],
-        name, content,
-        folder: folder || scripts[idx].folder,
+        name,
+        content,
+        folder,
         updatedAt: Date.now()
       };
     }
-    saveScripts(scripts);
+    saveScripts(scripts, targetOwner);
     closeModal();
+    renderMyFoldersSummary();
     renderList();
-    toast('Script atualizado! (link mantido)');
+    toast('✅ Velcos atualizado!');
   } else {
     slug = slugify(slug || name) || generateId();
+    const scripts = getScripts(currentUser);
     if (scripts.some(s => s.slug === slug)) {
-      toast('Esse link já existe. Escolha outro.', true);
-      return;
+      slug = slug + '-' + Math.random().toString(36).slice(2, 5);
     }
     scripts.push({
-      id: generateId(), name, slug, content,
-      folder: folder || getFolders()[0],
-      createdAt: Date.now(), updatedAt: Date.now()
+      id: generateId(),
+      name,
+      slug,
+      content,
+      folder,
+      author: currentUser,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
     });
-    saveScripts(scripts);
+    saveScripts(scripts, currentUser);
     closeModal();
+    renderMyFoldersSummary();
     renderFolders();
     renderList();
-    toast('Script salvo!');
+    toast('💾 Velcos salvo!');
   }
 }
 
-function deleteScript(id) {
-  if (!confirm('Apagar este script?')) return;
-  const scripts = getScripts().filter(s => s.id !== id);
-  saveScripts(scripts);
+function deleteScript(id, ownerName = currentUser) {
+  if (!confirm('Apagar este Velcos?')) return;
+  const scripts = getScripts(ownerName).filter(s => s.id !== id);
+  saveScripts(scripts, ownerName);
+  renderMyFoldersSummary();
   renderList();
-  toast('Script apagado.');
+  toast('🗑 Velcos apagado.');
 }
 
 /* ============================================================
-   RENDERIZAÇÃO
+   RENDERIZAÇÃO DA LISTA (MEUS + GLOBAL)
    ============================================================ */
 function renderList() {
   const q = (document.getElementById('searchBox').value || '').toLowerCase();
-  const scripts = getScripts().filter(s => {
-    const matchFolder = currentFolder === 'Todos' || s.folder === currentFolder;
-    const matchSearch = s.name.toLowerCase().includes(q) || (s.slug || '').toLowerCase().includes(q);
+  const baseList = currentScope === 'global'
+    ? getAllUsersScripts()
+    : getScripts(currentUser).map(s => ({ ...s, author: s.author || currentUser }));
+
+  const scripts = baseList.filter(s => {
+    const matchFolder = currentFolder === 'Todos' || (s.folder || 'Geral') === currentFolder;
+    const matchSearch =
+      s.name.toLowerCase().includes(q) ||
+      (s.slug || '').toLowerCase().includes(q) ||
+      (s.author || '').toLowerCase().includes(q) ||
+      (s.folder || '').toLowerCase().includes(q);
     return matchFolder && matchSearch;
   });
 
@@ -562,27 +813,35 @@ function renderList() {
   }
   empty.classList.add('hidden');
 
-  list.innerHTML = scripts.map(s => `
-    <div class="card">
-      <h3>${escapeHtml(s.name)}</h3>
-      <div class="meta">
-        <span class="folder-tag">📂 ${escapeHtml(s.folder || 'Geral')}</span><br>
-        🔓 <code>?raw=${escapeHtml(s.slug)}</code><br>
-        🔒 <code>?apiraw=${escapeHtml(s.slug)}</code><br>
-        📅 ${new Date(s.updatedAt).toLocaleString('pt-BR')}
+  list.innerHTML = scripts.map(s => {
+    const ownerName = s.author || currentUser;
+    const canModify = ownerName === currentUser || isOwner();
+    return `
+      <div class="card">
+        <div class="card-top">
+          <h3>⚡ ${escapeHtml(s.name)}</h3>
+          <span class="creator-badge">👤 ${escapeHtml(ownerName)}</span>
+        </div>
+        <div class="meta">
+          <span class="folder-tag">📂 ${escapeHtml(s.folder || 'Geral')}</span><br>
+          🌐 <code>${escapeHtml(getGithubStyleVelcosUrl(s.slug, false))}</code><br>
+          🔒 <code>${escapeHtml(getGithubStyleVelcosUrl(s.slug, true))}</code><br>
+          📅 ${new Date(s.updatedAt || Date.now()).toLocaleString('pt-BR')}
+        </div>
+        <pre>${escapeHtml(s.content.slice(0, 300))}${s.content.length > 300 ? '...' : ''}</pre>
+        <div class="actions">
+          <button class="btn btn-sm" onclick="openRawBySlug('${escapeHtml(s.slug)}')">🔓 RAW</button>
+          <button class="btn btn-sm btn-api" onclick="openApiRawBySlug('${escapeHtml(s.slug)}')">🔒 API RAW</button>
+          <button class="btn btn-sm btn-secondary" onclick="copyVelcosLink('${escapeHtml(s.slug)}', false)">📋 Copiar RAW</button>
+          <button class="btn btn-sm btn-api" onclick="copyVelcosLink('${escapeHtml(s.slug)}', true)">📋 Copiar API RAW</button>
+          ${canModify ? `
+            <button class="btn btn-sm btn-secondary" onclick="openEdit('${s.id}', '${escapeHtml(ownerName)}')">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteScript('${s.id}', '${escapeHtml(ownerName)}')">🗑</button>
+          ` : ''}
+        </div>
       </div>
-      <pre>${escapeHtml(s.content.slice(0, 300))}${s.content.length > 300 ? '...' : ''}</pre>
-      <div class="actions">
-        <button class="btn btn-sm" onclick="openRaw('${s.id}')">🔓 Abrir RAW</button>
-        <button class="btn btn-sm btn-api" onclick="openApiRaw('${s.id}')">🔒 Abrir API RAW</button>
-        <button class="btn btn-sm btn-secondary" onclick="copyRawLink('${s.id}')">📋 Copiar RAW</button>
-        <button class="btn btn-sm btn-api" onclick="copyApiRawLink('${s.id}')">📋 Copiar API RAW</button>
-        <button class="btn btn-sm btn-secondary" onclick="downloadRaw('${s.id}')">⬇ Download</button>
-        <button class="btn btn-sm btn-secondary" onclick="openEdit('${s.id}')">✏️ Editar</button>
-        <button class="btn btn-sm btn-danger" onclick="deleteScript('${s.id}')">🗑</button>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function escapeHtml(str) {
@@ -592,26 +851,16 @@ function escapeHtml(str) {
 }
 
 /* ============================================================
-   RAW e API RAW — links e cópia
+   AÇÕES DE RAW E API RAW
    ============================================================ */
-function getRawUrl(s) {
-  return location.origin + location.pathname + '?raw=' + encodeURIComponent(s.slug);
+function openRawBySlug(slug) {
+  const url = location.origin + location.pathname + '?raw=' + encodeURIComponent(slug);
+  window.open(url, '_blank');
 }
 
-function getApiRawUrl(s) {
-  return location.origin + location.pathname + '?apiraw=' + encodeURIComponent(s.slug);
-}
-
-function openRaw(id) {
-  const s = getScripts().find(x => x.id === id);
-  if (!s) return;
-  window.open(getRawUrl(s), '_blank');
-}
-
-function openApiRaw(id) {
-  const s = getScripts().find(x => x.id === id);
-  if (!s) return;
-  window.open(getApiRawUrl(s), '_blank');
+function openApiRawBySlug(slug) {
+  const url = location.origin + location.pathname + '?apiraw=' + encodeURIComponent(slug);
+  window.open(url, '_blank');
 }
 
 function copyTextFallback(text, successMsg, promptLabel) {
@@ -624,28 +873,13 @@ function copyTextFallback(text, successMsg, promptLabel) {
   }
 }
 
-function copyRawLink(id) {
-  const s = getScripts().find(x => x.id === id);
-  if (!s) return;
-  copyTextFallback(getRawUrl(s), '🔓 Link RAW copiado!', 'Copie o link RAW:');
-}
-
-function copyApiRawLink(id) {
-  const s = getScripts().find(x => x.id === id);
-  if (!s) return;
-  copyTextFallback(getApiRawUrl(s), '🔒 Link API RAW copiado!', 'Copie o link API RAW:');
-}
-
-function downloadRaw(id) {
-  const s = getScripts().find(x => x.id === id);
-  if (!s) return;
-  const blob = new Blob([s.content], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = (s.slug || s.name) + '.lua';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast('Download iniciado.');
+function copyVelcosLink(slug, isApi) {
+  const ghLink = getGithubStyleVelcosUrl(slug, isApi);
+  copyTextFallback(
+    ghLink,
+    isApi ? '🔒 Link API RAW Velcos copiado!' : '🔓 Link RAW Velcos copiado!',
+    'Copie o link Velcos:'
+  );
 }
 
 /* ============================================================
@@ -654,8 +888,7 @@ function downloadRaw(id) {
 function getOrCreateRawCode() {
   let code = localStorage.getItem(RAW_CODE_KEY);
   if (!code) {
-    code = 'API-' + Math.random().toString(36).slice(2, 6).toUpperCase() +
-           Math.random().toString(36).slice(2, 6).toUpperCase();
+    code = 'VELCOS-' + Math.random().toString(36).slice(2, 6).toUpperCase();
     localStorage.setItem(RAW_CODE_KEY, code);
   }
   return code;
@@ -667,9 +900,9 @@ function initChat() {
 
   if (!sessionStorage.getItem(STORAGE_PREFIX + 'chat_init_' + currentUser)) {
     sessionStorage.setItem(STORAGE_PREFIX + 'chat_init_' + currentUser, '1');
-    addChatMessage('sys', 'Chat iniciado como ' + currentUser + (isOwner() ? ' (DONO - permissão true)' : '.'));
+    addChatMessage('sys', 'Chat Velcos iniciado como ' + currentUser + (isOwner() ? ' (DONO -> true)' : '.'));
     addChatMessage('sys', 'Código API RAW: ' + code);
-    addChatMessage('sys', 'Use o código do API RAW no chat para liberar permissão (true).');
+    addChatMessage('sys', 'Clique no código ou use o botão para liberar permissão = true.');
   }
 
   const chatInput = document.getElementById('chatInput');
@@ -730,22 +963,24 @@ function confirmRaw() {
     input.classList.add('ok');
     input.classList.remove('bad');
     setApiRawPermission(true);
-    addChatMessage('sys', '✅ API RAW liberado (permissão = true).');
-    toast('API RAW liberado (true)!');
+    addChatMessage('sys', '✅ API RAW liberado (Permission = true).');
+    toast('✅ API RAW liberado (true)!');
   } else {
     input.classList.add('bad');
     input.classList.remove('ok');
     setApiRawPermission(false);
-    addChatMessage('sys', '❌ Código API incorreto (permissão = false).');
-    toast('Código API incorreto (false).', true);
+    addChatMessage('sys', '❌ Código incorreto (Permission = false).');
+    toast('❌ Código incorreto (false).', true);
   }
 }
 
 /* ============================================================
    ROTEADOR — ?raw=slug e ?apiraw=slug
-   - ?raw=slug → conteúdo puro do script
-   - ?apiraw=slug → com permissão (true) ou dono → conteúdo puro;
-                    sem permissão (false) → "Você não tem permissão" no RAW
+   Sem permissão (false) no API RAW:
+   }
+    (Permission = false )
+    (You not To have permission)
+   }
    ============================================================ */
 function handleRawRoute() {
   const params = new URLSearchParams(location.search);
@@ -758,15 +993,13 @@ function handleRawRoute() {
   const isApiRaw = !!apiSlug;
   const script = findScriptBySlug(slug);
 
-  // RAW normal: sempre mostra o código puro
   if (!isApiRaw) {
     renderRawOutput(script ? script.content : 'Script não encontrado.');
     return true;
   }
 
-  // API RAW: sem permissão (false) -> exibe "Você não tem permissão" no próprio RAW
   if (!getApiRawPermission()) {
-    renderRawOutput('Você não tem permissão');
+    renderRawOutput(`}\n (Permission = false )\n (You not To have permission)\n}`);
     return true;
   }
 
@@ -776,25 +1009,12 @@ function handleRawRoute() {
 
 function findScriptBySlug(slug) {
   if (currentUser) {
-    const found = getScripts().find(s => s.slug === slug);
+    const found = getScripts(currentUser).find(s => s.slug === slug);
     if (found) return found;
   }
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && key.startsWith(STORAGE_PREFIX) && key.endsWith('_scripts')) {
-      try {
-        const arr = JSON.parse(localStorage.getItem(key) || '[]');
-        const found = arr.find(s => s.slug === slug);
-        if (found) return found;
-      } catch {}
-    }
-  }
-  return null;
+  return getAllUsersScripts().find(s => s.slug === slug) || null;
 }
 
-/* ============================================================
-   renderRawOutput — saída limpa só com o texto do código
-   ============================================================ */
 function renderRawOutput(text) {
   document.documentElement.innerHTML = '';
   const head = document.createElement('head');
@@ -818,7 +1038,7 @@ function renderRawOutput(text) {
 }
 
 /* ============================================================
-   TOAST
+   TOAST E BOOT
    ============================================================ */
 function toast(msg, isError = false) {
   const t = document.createElement('div');
@@ -828,14 +1048,10 @@ function toast(msg, isError = false) {
   setTimeout(() => t.remove(), 2500);
 }
 
-/* ============================================================
-   BOOT
-   ============================================================ */
 (function init() {
   const sess = sessionStorage.getItem(STORAGE_PREFIX + 'session');
   if (sess) currentUser = sess;
 
-  // rota RAW / API RAW tem prioridade
   if (handleRawRoute()) return;
 
   if (currentUser) {
@@ -845,6 +1061,9 @@ function toast(msg, isError = false) {
   }
 
   document.getElementById('loginUser').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+  document.getElementById('loginPass').addEventListener('keydown', e => {
     if (e.key === 'Enter') doLogin();
   });
 })();
